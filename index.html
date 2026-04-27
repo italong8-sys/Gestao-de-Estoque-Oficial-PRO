@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ERP ULTRA MASTER PRO</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<style>
+body { font-family:'Segoe UI'; margin:0; background:#0f172a; color:#e2e8f0; }
+header { background:#020617; padding:15px; text-align:center; }
+
+.container { padding:20px; display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.card { background:#020617; padding:15px; border-radius:12px; box-shadow:0 0 10px #38bdf8; }
+
+label { font-size:13px; color:#94a3b8; }
+input, select, button {
+width:100%;
+padding:8px;
+margin:5px 0 10px 0;
+border-radius:6px;
+border:none;
+}
+
+button { background:#38bdf8; cursor:pointer; }
+
+.menu { display:flex; flex-wrap:wrap; gap:10px; padding:10px; background:#020617; }
+.menu button { flex:1; }
+
+.hidden { display:none; }
+
+footer { text-align:center; padding:15px; color:#94a3b8; }
+
+.neon-box { text-align:center; padding:20px; }
+.neon-title { color:#22c55e; text-shadow:0 0 10px #22c55e; }
+.neon-btn { background:#22c55e; padding:12px; border-radius:12px; animation:pulse 2s infinite; }
+
+@keyframes pulse {
+0%{box-shadow:0 0 10px #22c55e;}
+50%{box-shadow:0 0 40px #22c55e;}
+100%{box-shadow:0 0 10px #22c55e;}
+}
+</style>
+</head>
+
+<body>
+
+<header>ERP ULTRA MASTER PRO 🧠📦</header>
+
+<!-- LOGIN -->
+<div id="login" class="container">
+<div class="card">
+<h3 id="tituloLogin">Login</h3>
+
+<label>Usuário</label>
+<input id="user">
+
+<label>Senha</label>
+<input id="pass" type="password">
+
+<button onclick="acessar()">Entrar</button>
+
+<p onclick="toggleModo()" style="cursor:pointer;color:#38bdf8;">
+Criar nova conta
+</p>
+</div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+
+<div class="neon-box">
+<div class="neon-title">Apoie o Projeto via Mercado Pago</div>
+<a href="https://mpago.la/33gLBCv" target="_blank">
+<button class="neon-btn">💚 Apoiar Agora</button>
+</a>
+</div>
+
+<div class="menu">
+<button onclick="mostrar('estoque')">Estoque</button>
+<button onclick="mostrar('pedidos')">Pedidos</button>
+<button onclick="mostrar('fornecedores')">Fornecedores</button>
+<button onclick="mostrar('nota')">Nota Fiscal</button>
+<button onclick="mostrar('scanner')">Scanner</button>
+<button onclick="logout()">Sair</button>
+</div>
+
+<!-- ESTOQUE -->
+<div id="estoque" class="container">
+
+<div class="card">
+<h3>Cadastro de Material</h3>
+
+<label>Nome do Material</label>
+<input id="nome">
+
+<label>Quantidade Inicial</label>
+<input id="qtd" type="number">
+
+<label>Código de Barras</label>
+<input id="codigo">
+
+<label><input type="checkbox" id="autoMode"> Cadastro automático via scanner</label>
+
+<button onclick="addMaterial()">Cadastrar Material</button>
+</div>
+
+<div class="card">
+<h3>Movimentação de Material</h3>
+
+<label>Selecionar Material</label>
+<select id="mat"></select>
+
+<label>Tipo de Movimentação</label>
+<select id="tipo" onchange="toggleData()">
+<option value="entrada">Entrada</option>
+<option value="saida">Saída</option>
+</select>
+
+<label>Quantidade</label>
+<input id="qtdMov" type="number">
+
+<div id="boxData" class="hidden">
+<label>Data da Saída</label>
+<input id="dataSaida" type="date">
+</div>
+
+<button onclick="mov()">Registrar Movimentação</button>
+</div>
+
+<div class="card">
+<h3>Estoque Atual</h3>
+<table>
+<thead><tr><th>Material</th><th>Qtd</th><th>Ação</th></tr></thead>
+<tbody id="tab"></tbody>
+</table>
+</div>
+
+<div class="card">
+<h3>Análise por Período</h3>
+
+<label>Data Inicial</label>
+<input type="date" id="dataInicio">
+
+<label>Data Final</label>
+<input type="date" id="dataFim">
+
+<button onclick="filtrarPeriodo()">Gerar Análise</button>
+
+<canvas id="grafico"></canvas>
+</div>
+
+</div>
+
+<!-- PEDIDOS -->
+<div id="pedidos" class="container hidden">
+<div class="card">
+<h3>Cadastro de Pedido</h3>
+
+<label>Nome do Produto</label>
+<input id="p_nome">
+
+<label>Quantidade Solicitada</label>
+<input id="p_qtd" type="number">
+
+<label>Responsável</label>
+<input id="p_resp">
+
+<label>Data do Pedido</label>
+<input id="p_data" type="date">
+
+<button onclick="addPedido()">Registrar Pedido</button>
+
+<ul id="listaPedidos"></ul>
+</div>
+</div>
+
+<!-- FORNECEDORES -->
+<div id="fornecedores" class="container hidden">
+<div class="card">
+<h3>Cadastro de Fornecedor</h3>
+
+<label>Nome da Empresa</label>
+<input id="f_nome">
+
+<label>Telefone</label>
+<input id="f_tel">
+
+<label>Email</label>
+<input id="f_email">
+
+<button onclick="addFornecedor()">Cadastrar Fornecedor</button>
+
+<ul id="listaFornecedores"></ul>
+</div>
+</div>
+
+<!-- NOTA -->
+<div id="nota" class="container hidden">
+<div class="card">
+<h3>Entrada de Nota Fiscal</h3>
+
+<label>Produto</label>
+<input id="n_prod">
+
+<label>Quantidade</label>
+<input id="n_qtd" type="number">
+
+<label>Valor Unitário</label>
+<input id="n_valor" type="number">
+
+<label>Número da Nota Fiscal</label>
+<input id="n_nf">
+
+<label>Valor Total</label>
+<input id="n_total" type="number">
+
+<button onclick="entradaNota()">Registrar Nota</button>
+</div>
+</div>
+
+<!-- SCANNER -->
+<div id="scanner" class="container hidden">
+<div class="card">
+<h3>Scanner de Código de Barras</h3>
+<div id="reader"></div>
+</div>
+</div>
+
+</div>
+
+<footer> Criado por ©Italo Dos Anjos em 2026 </footer>
+
+<script>
+
+// ===== LOGIN =====
+let usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
+let logado = localStorage.getItem('logado');
+let modoLogin = true;
+
+function toggleModo(){
+modoLogin=!modoLogin;
+tituloLogin.innerText = modoLogin ? "Login" : "Cadastro";
+}
+
+function acessar(){
+let u=user.value,p=pass.value;
+
+if(modoLogin){
+let ok=usuarios.find(x=>x.user===u&&x.pass===p);
+if(ok){localStorage.setItem('logado',u); iniciar();}
+else alert("Login inválido");
+}else{
+usuarios.push({user:u,pass:p});
+localStorage.setItem('usuarios',JSON.stringify(usuarios));
+alert("Conta criada");
+toggleModo();
+}
+}
+
+function iniciar(){login.classList.add('hidden'); app.classList.remove('hidden'); atualizar();}
+if(logado) iniciar();
+function logout(){localStorage.removeItem('logado'); location.reload();}
+
+// ===== DADOS =====
+let estoque = JSON.parse(localStorage.getItem('estoque'))||[];
+let pedidos = JSON.parse(localStorage.getItem('pedidos'))||[];
+let fornecedores = JSON.parse(localStorage.getItem('fornecedores'))||[];
+let historico = JSON.parse(localStorage.getItem('historico'))||{};
+let chart, html5QrCode;
+
+// ===== FUNÇÕES =====
+function salvar(){
+localStorage.setItem('estoque',JSON.stringify(estoque));
+localStorage.setItem('pedidos',JSON.stringify(pedidos));
+localStorage.setItem('fornecedores',JSON.stringify(fornecedores));
+localStorage.setItem('historico',JSON.stringify(historico));
+}
+
+function mostrar(sec){
+document.querySelectorAll('#app > div.container').forEach(d=>d.classList.add('hidden'));
+document.getElementById(sec).classList.remove('hidden');
+if(sec==='scanner') iniciarScanner();
+}
+
+function toggleData(){
+boxData.classList.toggle('hidden', tipo.value!=='saida');
+}
+
+function addMaterial(){
+estoque.push({nome:nome.value,qtd:+qtd.value,codigo:codigo.value});
+salvar(); atualizar();
+}
+
+function mov(){
+let i=mat.value,q=+qtdMov.value;
+
+if(tipo.value==='saida'){
+if(!dataSaida.value) return alert("Informe a data");
+estoque[i].qtd-=q;
+
+if(!historico[estoque[i].nome]) historico[estoque[i].nome]=[];
+historico[estoque[i].nome].push({qtd:q,data:dataSaida.value});
+
+}else{
+estoque[i].qtd+=q;
+}
+
+salvar(); atualizar();
+}
+
+function atualizar(){
+mat.innerHTML=''; tab.innerHTML='';
+estoque.forEach((e,i)=>{
+mat.innerHTML+=`<option value=${i}>${e.nome}</option>`;
+tab.innerHTML+=`<tr><td>${e.nome}</td><td>${e.qtd}</td><td><button onclick="excluir(${i})">X</button></td></tr>`;
+});
+listarPedidos(); listarFornecedores();
+}
+
+function excluir(i){estoque.splice(i,1); salvar(); atualizar();}
+
+function filtrarPeriodo(){
+let inicio=new Date(dataInicio.value);
+let fim=new Date(dataFim.value);
+let res={};
+
+for(let p in historico){
+historico[p].forEach(r=>{
+let d=new Date(r.data);
+if(d>=inicio && d<=fim){
+res[p]=(res[p]||0)+r.qtd;
+}
+});
+}
+
+if(chart) chart.destroy();
+
+chart=new Chart(grafico,{
+type:'bar',
+data:{
+labels:Object.keys(res),
+datasets:[{data:Object.values(res)}]
+}
+});
+}
+
+// pedidos
+function addPedido(){
+pedidos.push({nome:p_nome.value,qtd:p_qtd.value,resp:p_resp.value,data:p_data.value});
+salvar(); listarPedidos();
+}
+function listarPedidos(){
+listaPedidos.innerHTML='';
+pedidos.forEach(p=>listaPedidos.innerHTML+=`<li>${p.nome} - ${p.qtd} - ${p.resp} - ${p.data}</li>`);
+}
+
+// fornecedores
+function addFornecedor(){
+fornecedores.push({nome:f_nome.value,tel:f_tel.value,email:f_email.value});
+salvar(); listarFornecedores();
+}
+function listarFornecedores(){
+listaFornecedores.innerHTML='';
+fornecedores.forEach(f=>listaFornecedores.innerHTML+=`<li>${f.nome} - ${f.tel} - ${f.email}</li>`);
+}
+
+// nota
+function entradaNota(){
+estoque.push({nome:n_prod.value,qtd:+n_qtd.value});
+salvar(); atualizar();
+}
+
+// scanner
+function iniciarScanner(){
+html5QrCode=new Html5Qrcode("reader");
+html5QrCode.start({facingMode:"environment"},{fps:10},code=>{
+codigo.value=code;
+mostrar('estoque');
+html5QrCode.stop();
+});
+}
+
+</script>
+
+</body>
+</html>
